@@ -128,6 +128,46 @@ beforeEach(() => {
 });
 
 describe("Connected student workspace", () => {
+  it("opens and closes the student navigation from the mobile menu", async () => {
+    renderStudentApp("/student/dashboard");
+    await screen.findByRole("navigation", { name: "Student workspace navigation" });
+
+    const menuButton = screen.getByRole("button", { name: "Open student navigation" });
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(menuButton);
+    const closeButton = screen.getByRole("button", { name: "Close student navigation" });
+    expect(closeButton).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(closeButton);
+    expect(screen.getByRole("button", { name: "Open student navigation" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("collapses and restores the student sidebar on desktop", async () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1280 });
+
+    renderStudentApp("/student/dashboard");
+    await screen.findByRole("navigation", { name: "Student workspace navigation" });
+
+    const closeButton = screen.getByRole("button", { name: "Close student navigation" });
+    expect(closeButton).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(closeButton);
+
+    expect(document.querySelector(".student-workspace")).toHaveClass("is-sidebar-collapsed");
+    const openButton = screen.getByRole("button", { name: "Open student navigation" });
+    expect(openButton).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(openButton);
+    expect(screen.getByRole("button", { name: "Close student navigation" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
+  });
+
   it("uses the current date and treats expired drives as having no upcoming deadline", async () => {
     const futureDate = new Date(2027, 0, 1, 12);
     expect(formatDashboardDate(futureDate)).toBe("Friday, January 1");
@@ -137,6 +177,7 @@ describe("Connected student workspace", () => {
     expect(
       await screen.findByText(`${formatDashboardDate(new Date())} · Your campus, in one loop`),
     ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "CampusLoop home" })).toHaveAttribute("href", "/");
   });
 
   it("returns relevant opportunities and falls back when a track has no strong matches", () => {

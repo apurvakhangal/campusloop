@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { BrandMark } from "@/components/common/brand-mark";
+import { useWorkspaceNavigation } from "@/hooks/use-workspace-navigation";
 import { getAlumniInitials } from "@/lib/alumni-portal-data";
 import { useAlumniPortalState } from "@/lib/alumni-portal-state";
 
@@ -38,33 +39,45 @@ export function AlumniWorkspaceLayout({
   active: AlumniWorkspaceSection;
   children: ReactNode;
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { isDrawerOpen, isDesktopCollapsed, isExpanded, toggleNavigation, closeMobileNavigation } =
+    useWorkspaceNavigation();
   const { state } = useAlumniPortalState();
   const profile = state.profile;
   const initials = getAlumniInitials(profile.name);
+  const navigationToggle = (
+    <button
+      aria-label={`${isExpanded === undefined ? "Toggle" : isExpanded ? "Close" : "Open"} Alumni navigation`}
+      aria-controls="student-workspace-navigation"
+      aria-expanded={isExpanded}
+      className={`student-icon-button ${isDrawerOpen ? "student-sidebar__menu" : "student-topbar__menu"}`}
+      onClick={toggleNavigation}
+      type="button"
+    >
+      {isDrawerOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+    </button>
+  );
 
   return (
-    <div className="student-workspace alumni-workspace">
-      {sidebarOpen ? (
+    <div
+      className={`student-workspace alumni-workspace${isDesktopCollapsed ? " is-sidebar-collapsed" : ""}`}
+    >
+      {isDrawerOpen ? (
         <button
-          aria-label="Close Alumni navigation"
+          aria-controls="student-workspace-navigation"
+          aria-label="Dismiss Alumni navigation overlay"
           className="student-sidebar-scrim"
-          onClick={() => setSidebarOpen(false)}
+          onClick={closeMobileNavigation}
           type="button"
         />
       ) : null}
-      <aside className={`student-sidebar alumni-sidebar${sidebarOpen ? " is-open" : ""}`}>
+      <aside
+        className={`student-sidebar alumni-sidebar${isDrawerOpen ? " is-open" : ""}`}
+        id="student-workspace-navigation"
+      >
         <div className="student-sidebar__brand">
-          <BrandMark ariaLabel="CampusLoop Alumni dashboard" href="/alumni/dashboard" />
+          <BrandMark ariaLabel="CampusLoop home" href="/" />
           <span className="student-sidebar__label">ALUMNI SPACE</span>
-          <button
-            aria-label="Close navigation"
-            className="student-icon-button student-sidebar__close"
-            onClick={() => setSidebarOpen(false)}
-            type="button"
-          >
-            <X aria-hidden="true" />
-          </button>
+          {isDrawerOpen ? navigationToggle : null}
         </div>
         <div className="student-profile-switcher">
           <span className="student-avatar alumni-avatar">{initials}</span>
@@ -79,7 +92,7 @@ export function AlumniWorkspaceLayout({
             <Link
               aria-current={active === "overview" ? "page" : undefined}
               className={`student-nav-link${active === "overview" ? " is-active" : ""}`}
-              onClick={() => setSidebarOpen(false)}
+              onClick={closeMobileNavigation}
               to="/alumni/dashboard"
             >
               <LayoutDashboard aria-hidden="true" />
@@ -88,7 +101,7 @@ export function AlumniWorkspaceLayout({
             <Link
               aria-current={active === "requests" ? "page" : undefined}
               className={`student-nav-link${active === "requests" ? " is-active" : ""}`}
-              onClick={() => setSidebarOpen(false)}
+              onClick={closeMobileNavigation}
               params={{ section: "mentorship-requests" }}
               to="/alumni/$section"
             >
@@ -100,7 +113,7 @@ export function AlumniWorkspaceLayout({
                 aria-current={active === section ? "page" : undefined}
                 className={`student-nav-link${active === section ? " is-active" : ""}`}
                 key={section}
-                onClick={() => setSidebarOpen(false)}
+                onClick={closeMobileNavigation}
                 params={{ section }}
                 to="/alumni/$section"
               >
@@ -116,7 +129,7 @@ export function AlumniWorkspaceLayout({
                 aria-current={active === section ? "page" : undefined}
                 className={`student-nav-link${active === section ? " is-active" : ""}`}
                 key={section}
-                onClick={() => setSidebarOpen(false)}
+                onClick={closeMobileNavigation}
                 params={{ section }}
                 to="/alumni/$section"
               >
@@ -131,7 +144,7 @@ export function AlumniWorkspaceLayout({
             className="student-sidebar-help"
             params={{ section: "mentorship-requests" }}
             to="/alumni/$section"
-            onClick={() => setSidebarOpen(false)}
+            onClick={closeMobileNavigation}
           >
             <CircleHelp aria-hidden="true" />
             <span>
@@ -146,14 +159,7 @@ export function AlumniWorkspaceLayout({
       </aside>
       <div className="student-workspace__main">
         <header className="student-topbar">
-          <button
-            aria-label="Open Alumni navigation"
-            className="student-icon-button student-topbar__menu"
-            onClick={() => setSidebarOpen(true)}
-            type="button"
-          >
-            <Menu aria-hidden="true" />
-          </button>
+          {!isDrawerOpen ? navigationToggle : null}
           <div className="student-topbar__context">
             <span>CampusLoop</span>
             <span aria-hidden="true">/</span>

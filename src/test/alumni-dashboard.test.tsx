@@ -73,6 +73,46 @@ beforeEach(() => {
 });
 
 describe("Alumni dashboard", () => {
+  it("opens and closes the Alumni navigation from the mobile menu", async () => {
+    renderAlumniApp();
+    await screen.findByRole("heading", { name: "Welcome back, Kabir." });
+
+    const menuButton = screen.getByRole("button", { name: "Open Alumni navigation" });
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(menuButton);
+    const closeButton = screen.getByRole("button", { name: "Close Alumni navigation" });
+    expect(closeButton).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(closeButton);
+    expect(screen.getByRole("button", { name: "Open Alumni navigation" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("collapses and restores the Alumni sidebar on desktop", async () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1280 });
+
+    renderAlumniApp();
+    await screen.findByRole("heading", { name: "Welcome back, Kabir." });
+
+    const closeButton = screen.getByRole("button", { name: "Close Alumni navigation" });
+    expect(closeButton).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(closeButton);
+
+    expect(document.querySelector(".alumni-workspace")).toHaveClass("is-sidebar-collapsed");
+    const openButton = screen.getByRole("button", { name: "Open Alumni navigation" });
+    expect(openButton).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(openButton);
+    expect(screen.getByRole("button", { name: "Close Alumni navigation" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
+  });
+
   it("renders the dashboard route, welcome details, and data-backed metrics", async () => {
     const appRouter = createRouter({
       routeTree,
@@ -91,6 +131,7 @@ describe("Alumni dashboard", () => {
     expect(screen.getByRole("group", { name: "Upcoming sessions: 2" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Completed sessions: 4" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Students mentored: 2" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "CampusLoop home" })).toHaveAttribute("href", "/");
   });
 
   it("uses the dedicated Alumni navigation to open the implemented workspace pages", async () => {

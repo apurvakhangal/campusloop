@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { BrandMark } from "@/components/common/brand-mark";
+import { useWorkspaceNavigation } from "@/hooks/use-workspace-navigation";
 import { getTpcCompanyInitials, type TpcSectionId } from "@/lib/tpc-portal-data";
 
 type TpcWorkspaceSection = "overview" | TpcSectionId;
@@ -53,32 +54,44 @@ export function TpcWorkspaceLayout({
   active: TpcWorkspaceSection;
   children: ReactNode;
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { isDrawerOpen, isDesktopCollapsed, isExpanded, toggleNavigation, closeMobileNavigation } =
+    useWorkspaceNavigation();
   const coordinator = { name: "Rhea Kulkarni", role: "TPC Coordinator" };
   const initials = getTpcCompanyInitials(coordinator.name);
+  const navigationToggle = (
+    <button
+      aria-label={`${isExpanded === undefined ? "Toggle" : isExpanded ? "Close" : "Open"} TPC navigation`}
+      aria-controls="student-workspace-navigation"
+      aria-expanded={isExpanded}
+      className={`student-icon-button ${isDrawerOpen ? "student-sidebar__menu" : "student-topbar__menu"}`}
+      onClick={toggleNavigation}
+      type="button"
+    >
+      {isDrawerOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+    </button>
+  );
 
   return (
-    <div className="student-workspace tpc-workspace">
-      {sidebarOpen ? (
+    <div
+      className={`student-workspace tpc-workspace${isDesktopCollapsed ? " is-sidebar-collapsed" : ""}`}
+    >
+      {isDrawerOpen ? (
         <button
-          aria-label="Close TPC navigation"
+          aria-controls="student-workspace-navigation"
+          aria-label="Dismiss TPC navigation overlay"
           className="student-sidebar-scrim"
-          onClick={() => setSidebarOpen(false)}
+          onClick={closeMobileNavigation}
           type="button"
         />
       ) : null}
-      <aside className={`student-sidebar tpc-sidebar${sidebarOpen ? " is-open" : ""}`}>
+      <aside
+        className={`student-sidebar tpc-sidebar${isDrawerOpen ? " is-open" : ""}`}
+        id="student-workspace-navigation"
+      >
         <div className="student-sidebar__brand">
-          <BrandMark ariaLabel="CampusLoop TPC dashboard" href="/tpc/dashboard" />
+          <BrandMark ariaLabel="CampusLoop home" href="/" />
           <span className="student-sidebar__label">PLACEMENT CELL</span>
-          <button
-            aria-label="Close navigation"
-            className="student-icon-button student-sidebar__close"
-            onClick={() => setSidebarOpen(false)}
-            type="button"
-          >
-            <X aria-hidden="true" />
-          </button>
+          {isDrawerOpen ? navigationToggle : null}
         </div>
         <div className="student-profile-switcher">
           <span className="student-avatar tpc-avatar">{initials}</span>
@@ -93,7 +106,7 @@ export function TpcWorkspaceLayout({
             <Link
               aria-current={active === "overview" ? "page" : undefined}
               className={`student-nav-link${active === "overview" ? " is-active" : ""}`}
-              onClick={() => setSidebarOpen(false)}
+              onClick={closeMobileNavigation}
               to="/tpc/dashboard"
             >
               <LayoutDashboard aria-hidden="true" />
@@ -104,7 +117,7 @@ export function TpcWorkspaceLayout({
                 aria-current={active === section ? "page" : undefined}
                 className={`student-nav-link${active === section ? " is-active" : ""}`}
                 key={section}
-                onClick={() => setSidebarOpen(false)}
+                onClick={closeMobileNavigation}
                 params={{ section }}
                 to="/tpc/$section"
               >
@@ -120,7 +133,7 @@ export function TpcWorkspaceLayout({
                 aria-current={active === section ? "page" : undefined}
                 className={`student-nav-link${active === section ? " is-active" : ""}`}
                 key={section}
-                onClick={() => setSidebarOpen(false)}
+                onClick={closeMobileNavigation}
                 params={{ section }}
                 to="/tpc/$section"
               >
@@ -131,7 +144,12 @@ export function TpcWorkspaceLayout({
           </div>
         </nav>
         <div className="student-sidebar__bottom">
-          <Link className="student-sidebar-help" params={{ section: "reports" }} to="/tpc/$section">
+          <Link
+            className="student-sidebar-help"
+            onClick={closeMobileNavigation}
+            params={{ section: "reports" }}
+            to="/tpc/$section"
+          >
             <ClipboardCheck aria-hidden="true" />
             <span>
               <strong>Placement cycle 2026–27</strong>
@@ -145,14 +163,7 @@ export function TpcWorkspaceLayout({
       </aside>
       <div className="student-workspace__main">
         <header className="student-topbar">
-          <button
-            aria-label="Open TPC navigation"
-            className="student-icon-button student-topbar__menu"
-            onClick={() => setSidebarOpen(true)}
-            type="button"
-          >
-            <Menu aria-hidden="true" />
-          </button>
+          {!isDrawerOpen ? navigationToggle : null}
           <div className="student-topbar__context">
             <span>CampusLoop</span>
             <span aria-hidden="true">/</span>

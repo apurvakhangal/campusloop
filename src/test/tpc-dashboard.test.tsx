@@ -57,6 +57,46 @@ beforeEach(() => {
 });
 
 describe("TPC dashboard", () => {
+  it("opens and closes the TPC navigation from the mobile menu", async () => {
+    renderTpcApp();
+    await screen.findByRole("heading", { name: "Welcome back, Rhea." });
+
+    const menuButton = screen.getByRole("button", { name: "Open TPC navigation" });
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(menuButton);
+    const closeButton = screen.getByRole("button", { name: "Close TPC navigation" });
+    expect(closeButton).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(closeButton);
+    expect(screen.getByRole("button", { name: "Open TPC navigation" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("collapses and restores the TPC sidebar on desktop", async () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1280 });
+
+    renderTpcApp();
+    await screen.findByRole("heading", { name: "Welcome back, Rhea." });
+
+    const closeButton = screen.getByRole("button", { name: "Close TPC navigation" });
+    expect(closeButton).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(closeButton);
+
+    expect(document.querySelector(".tpc-workspace")).toHaveClass("is-sidebar-collapsed");
+    const openButton = screen.getByRole("button", { name: "Open TPC navigation" });
+    expect(openButton).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(openButton);
+    expect(screen.getByRole("button", { name: "Close TPC navigation" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
+  });
+
   it("matches the dashboard route and renders the coordinator welcome", async () => {
     const appRouter = createRouter({
       routeTree,
@@ -69,6 +109,7 @@ describe("TPC dashboard", () => {
     expect(await screen.findByRole("heading", { name: "Welcome back, Rhea." })).toBeInTheDocument();
     expect(screen.getByText("Training & Placement Coordinator")).toBeInTheDocument();
     expect(screen.getByText("2026–27 placement cycle")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "CampusLoop home" })).toHaveAttribute("href", "/");
   });
 
   it("derives placement metrics from the dashboard data", async () => {

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Bell,
@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { BrandMark } from "@/components/common/brand-mark";
+import { useWorkspaceNavigation } from "@/hooks/use-workspace-navigation";
 import { useStudentOnboardingProfile } from "@/hooks/use-student-onboarding-profile";
 import { notifications } from "@/lib/student-portal-data";
 import { useStudentPortalState } from "@/lib/student-portal-state";
@@ -50,7 +51,8 @@ export function StudentWorkspaceLayout({
   active: string;
   children: ReactNode;
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { isDrawerOpen, isDesktopCollapsed, isExpanded, toggleNavigation, closeMobileNavigation } =
+    useWorkspaceNavigation();
   const { state, persistenceWarning } = useStudentPortalState();
   const profile = useStudentOnboardingProfile();
   const unreadCount = notifications.filter(
@@ -64,29 +66,38 @@ export function StudentWorkspaceLayout({
       .slice(0, 2)
       .join("")
       .toUpperCase() || "CL";
+  const navigationToggle = (
+    <button
+      aria-label={`${isExpanded === undefined ? "Toggle" : isExpanded ? "Close" : "Open"} student navigation`}
+      aria-controls="student-workspace-navigation"
+      aria-expanded={isExpanded}
+      className={`student-icon-button ${isDrawerOpen ? "student-sidebar__menu" : "student-topbar__menu"}`}
+      onClick={toggleNavigation}
+      type="button"
+    >
+      {isDrawerOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+    </button>
+  );
 
   return (
-    <div className="student-workspace">
-      {sidebarOpen ? (
+    <div className={`student-workspace${isDesktopCollapsed ? " is-sidebar-collapsed" : ""}`}>
+      {isDrawerOpen ? (
         <button
-          aria-label="Close student navigation"
+          aria-controls="student-workspace-navigation"
+          aria-label="Dismiss student navigation overlay"
           className="student-sidebar-scrim"
-          onClick={() => setSidebarOpen(false)}
+          onClick={closeMobileNavigation}
           type="button"
         />
       ) : null}
-      <aside className={`student-sidebar${sidebarOpen ? " is-open" : ""}`}>
+      <aside
+        className={`student-sidebar${isDrawerOpen ? " is-open" : ""}`}
+        id="student-workspace-navigation"
+      >
         <div className="student-sidebar__brand">
-          <BrandMark ariaLabel="CampusLoop student dashboard" href="/student/dashboard" />
+          <BrandMark ariaLabel="CampusLoop home" href="/" />
           <span className="student-sidebar__label">STUDENT SPACE</span>
-          <button
-            aria-label="Close navigation"
-            className="student-icon-button student-sidebar__close"
-            onClick={() => setSidebarOpen(false)}
-            type="button"
-          >
-            <X aria-hidden="true" />
-          </button>
+          {isDrawerOpen ? navigationToggle : null}
         </div>
         <div className="student-profile-switcher">
           <span className="student-avatar">{initials}</span>
@@ -105,7 +116,7 @@ export function StudentWorkspaceLayout({
                   aria-current={active === to ? "page" : undefined}
                   className={`student-nav-link${active === to ? " is-active" : ""}`}
                   key={to}
-                  onClick={() => setSidebarOpen(false)}
+                  onClick={closeMobileNavigation}
                   to={to}
                 >
                   <Icon aria-hidden="true" />
@@ -119,18 +130,14 @@ export function StudentWorkspaceLayout({
           ))}
         </nav>
         <div className="student-sidebar__bottom">
-          <Link
-            className="student-nav-link"
-            to="/student/profile"
-            onClick={() => setSidebarOpen(false)}
-          >
+          <Link className="student-nav-link" to="/student/profile" onClick={closeMobileNavigation}>
             <UserRound aria-hidden="true" />
             <span>My profile</span>
           </Link>
           <Link
             className="student-sidebar-help"
             to="/student/resources"
-            onClick={() => setSidebarOpen(false)}
+            onClick={closeMobileNavigation}
           >
             <CircleHelp aria-hidden="true" />
             <span>
@@ -145,14 +152,7 @@ export function StudentWorkspaceLayout({
       </aside>
       <div className="student-workspace__main">
         <header className="student-topbar">
-          <button
-            aria-label="Open student navigation"
-            className="student-icon-button student-topbar__menu"
-            onClick={() => setSidebarOpen(true)}
-            type="button"
-          >
-            <Menu aria-hidden="true" />
-          </button>
+          {!isDrawerOpen ? navigationToggle : null}
           <div className="student-topbar__context">
             <span>CampusLoop</span>
             <span aria-hidden="true">/</span>

@@ -874,10 +874,10 @@
 .feature-grid {
   display: grid;
   grid-template-areas:
-    "opportunities opportunities tracker updates"
-    "opportunities opportunities interviews mentors"
-    "coordination coordination interviews peers";
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+    "opportunities opportunities tracker"
+    "updates interviews interviews"
+    "mentors peers coordination";
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
   margin-top: var(--space-10);
 }
@@ -885,7 +885,7 @@
 .feature-card {
   display: flex;
   min-width: 0;
-  min-height: 13.5rem;
+  min-height: 15rem;
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--ink);
@@ -895,6 +895,8 @@
 
 .feature-card--opportunities {
   grid-area: opportunities;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   background: var(--pink-wash);
 }
 
@@ -910,11 +912,15 @@
 
 .feature-card--interviews {
   grid-area: interviews;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   background: var(--sage-wash);
 }
 
 .feature-card--mentors {
   grid-area: mentors;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   background: var(--lilac-wash);
 }
 
@@ -928,22 +934,31 @@
   background: var(--butter-wash);
 }
 
-.feature-card--opportunities .feature-card__image {
-  width: 100%;
-  height: 14.5rem;
-  object-position: center 55%;
-}
-
+.feature-card--opportunities .feature-card__image,
 .feature-card--interviews .feature-card__image,
 .feature-card--mentors .feature-card__image {
   width: 100%;
-  height: 10rem;
+  height: 15rem;
   object-fit: cover;
+}
+
+.feature-card--opportunities .feature-card__image {
+  object-position: center 55%;
 }
 
 .feature-card__content {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   padding: var(--space-5);
+}
+
+.feature-card--opportunities .feature-card__content,
+.feature-card--interviews .feature-card__content,
+.feature-card--mentors .feature-card__content {
+  align-self: center;
+  justify-content: center;
 }
 
 .feature-card__kicker {
@@ -1376,30 +1391,6 @@
     height: auto;
     min-height: 100%;
   }
-
-  .feature-grid {
-    grid-template-areas:
-      "opportunities opportunities"
-      "tracker updates"
-      "interviews interviews"
-      "mentors peers"
-      "coordination coordination";
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .feature-card--opportunities .feature-card__image {
-    height: 17rem;
-  }
-
-  .feature-card--interviews {
-    display: grid;
-    grid-template-columns: minmax(11rem, 0.9fr) minmax(0, 1.1fr);
-  }
-
-  .feature-card--interviews .feature-card__image {
-    height: 100%;
-    min-height: 15rem;
-  }
 }
 
 @media (max-width: 64rem) {
@@ -1433,6 +1424,16 @@
 
   .journey-steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .feature-grid {
+    grid-template-areas:
+      "opportunities opportunities"
+      "tracker updates"
+      "interviews interviews"
+      "mentors peers"
+      "coordination coordination";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1603,7 +1604,9 @@
     font-size: var(--text-xs);
   }
 
-  .feature-card--opportunities .feature-card__image {
+  .feature-card--opportunities .feature-card__image,
+  .feature-card--interviews .feature-card__image,
+  .feature-card--mentors .feature-card__image {
     height: 13rem;
   }
 
@@ -1702,6 +1705,30 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .feature-grid {
+    grid-template-areas:
+      "opportunities"
+      "tracker"
+      "updates"
+      "interviews"
+      "mentors"
+      "peers"
+      "coordination";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feature-card--opportunities,
+  .feature-card--interviews,
+  .feature-card--mentors {
+    display: flex;
+  }
+
+  .feature-card--opportunities .feature-card__image,
+  .feature-card--interviews .feature-card__image,
+  .feature-card--mentors .feature-card__image {
+    height: 12rem;
+  }
+
   .workspace-card--tpc {
     display: flex;
     grid-column: auto;
@@ -1751,23 +1778,11 @@
   }
 
   .feature-grid {
-    grid-template-areas:
-      "opportunities"
-      "tracker"
-      "updates"
-      "interviews"
-      "mentors"
-      "peers"
-      "coordination";
     grid-template-columns: minmax(0, 1fr);
   }
 
   .feature-card--opportunities .feature-card__image {
     height: 14rem;
-  }
-
-  .feature-card--interviews {
-    display: flex;
   }
 
   .feature-card--interviews .feature-card__image,
@@ -1793,6 +1808,28 @@
 
   .section-pad {
     padding-block: var(--space-16);
+  }
+
+  .feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feature-column:nth-child(3) {
+    display: flex;
+    grid-column: auto;
+  }
+
+  .feature-card--coordination {
+    display: flex;
+    padding: 0;
+  }
+
+  .feature-card--coordination .feature-card__icon {
+    margin: var(--space-5) 0 0 var(--space-5);
+  }
+
+  .feature-card--coordination .feature-card__content {
+    padding: var(--space-5);
   }
 
   .site-footer__main {
@@ -3622,6 +3659,16 @@
   grid-template-columns: 17.25rem minmax(0, 1fr);
 }
 
+@media (min-width: 1025px) {
+  .student-workspace.is-sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .student-workspace.is-sidebar-collapsed .student-sidebar {
+    display: none;
+  }
+}
+
 .student-sidebar {
   position: sticky;
   top: 0;
@@ -3631,6 +3678,7 @@
   min-height: 100vh;
   height: 100vh;
   padding: 1.25rem 1rem 1rem;
+  overflow-x: hidden;
   overflow-y: auto;
   background: color-mix(in oklab, var(--background) 86%, var(--sage-wash));
   border-right: 1px solid var(--border);
@@ -3655,9 +3703,12 @@
   margin-left: auto;
 }
 
-.student-sidebar__close,
-.student-topbar__menu {
+.student-sidebar__menu {
   display: none;
+}
+
+.student-topbar__menu {
+  display: inline-grid;
 }
 
 .student-profile-switcher {
@@ -3916,6 +3967,11 @@
 .student-icon-button svg {
   width: 1rem;
   height: 1rem;
+}
+
+.student-topbar__menu svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .student-notification-dot {
@@ -6116,15 +6172,29 @@
     width: min(18rem, 86vw);
     min-height: 100dvh;
     height: 100dvh;
+    padding-inline: 0.75rem;
     transform: translateX(-105%);
     transition: transform 180ms ease;
+  }
+
+  .student-sidebar__brand {
+    gap: 0.5rem;
+  }
+
+  .student-sidebar__brand .brand-mark {
+    font-size: 1.5rem;
+  }
+
+  .student-sidebar__label {
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
   }
 
   .student-sidebar.is-open {
     transform: translateX(0);
   }
 
-  .student-sidebar__close,
+  .student-sidebar__menu,
   .student-topbar__menu {
     display: inline-grid;
   }
@@ -6149,6 +6219,31 @@
 
   .student-resource-detail {
     position: static;
+  }
+}
+
+@media (max-width: 20rem) {
+  .student-sidebar__brand {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .student-sidebar__brand .brand-mark {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .student-sidebar__label {
+    grid-column: 1;
+    grid-row: 2;
+    margin-left: 0;
+  }
+
+  .student-sidebar__menu {
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 }
 
@@ -6358,11 +6453,6 @@
 
 .alumni-topbar-profile > svg {
   color: var(--primary);
-}
-
-.alumni-sidebar .student-sidebar__close,
-.alumni-workspace .student-topbar__menu {
-  display: none;
 }
 
 .alumni-welcome {
@@ -7191,11 +7281,6 @@
   .alumni-page-columns {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .alumni-sidebar .student-sidebar__close,
-  .alumni-workspace .student-topbar__menu {
-    display: inline-grid;
-  }
 }
 
 @media (max-width: 48rem) {
@@ -7829,11 +7914,6 @@
 }
 
 @media (max-width: 64rem) {
-  .tpc-workspace .student-sidebar__close,
-  .tpc-workspace .student-topbar__menu {
-    display: inline-grid;
-  }
-
   .tpc-dashboard-grid,
   .tpc-dashboard-grid--lower {
     grid-template-columns: minmax(0, 1fr);
